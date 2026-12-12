@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tracker</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2F6F5E"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1d1d1b;background:#F7F6F3}
+#app{max-width:480px;margin:0 auto;min-height:100vh}button,input,select{font:inherit}
+header{padding:16px 16px 4px}.hd{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:24px;margin:0;text-align:center}.m{font-size:13px;color:#6b6a66;text-align:center}
+.ab{width:44px;height:44px;border-radius:50%;border:1px solid #d9d7d0;background:#fff;font-size:22px}
+.wk{display:flex;gap:6px;padding:8px 16px}.dy{flex:1;height:52px;border:1px solid #d9d7d0;background:#fff;border-radius:12px;font-size:11px;color:#6b6a66;padding:0}.dy b{display:block;font-size:16px;color:#1d1d1b}.dy.a{background:#1d1d1b;color:#fff;border-color:#1d1d1b}.dy.a b{color:#fff}
+.ch{display:flex;gap:8px;padding:0 16px;overflow-x:auto}.c{border:1px solid #d9d7d0;background:#fff;border-radius:99px;padding:0 14px;height:36px;font-size:13px;white-space:nowrap}.c.a{background:#1d1d1b;color:#fff}
+main{padding:0 16px 150px}
+.lb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b6a66;margin:16px 0 8px}
+.r{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d9d7d0;border-radius:12px;padding:10px 14px;margin-bottom:8px;min-height:44px}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid #8f8d84;background:#fff;padding:0;flex:none}.ck.on{background:#2F6F5E;border-color:#2F6F5E}
+.g{flex:1}.dn{text-decoration:line-through;color:#6b6a66}
+.tag{font-size:11px;padding:3px 8px;border-radius:99px;background:#ECEBE5;color:#4a4943;white-space:nowrap}.tag.w{background:#F6E3D8;color:#8a3b12}
+.bn{background:#F6E3D8;color:#5c2a0d;border-radius:12px;padding:10px 14px;font-size:13px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;border-top:1px solid #d9d7d0;background:#fff;height:60px}nav button{flex:1;border:0;background:none;font-size:13px;color:#6b6a66}nav .a{color:#2F6F5E;font-weight:700}
+.fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:76px;width:56px;height:56px;border-radius:50%;background:#2F6F5E;color:#fff;border:0;font-size:30px}
+dialog{border:0;border-radius:20px;padding:16px;width:min(440px,94vw)}dialog::backdrop{background:#0006}
+label{display:block;font-size:12px;font-weight:600;color:#6b6a66;margin:12px 0 6px}
+input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid #d9d7d0;border-radius:10px;padding:0 12px;background:#F7F6F3}
+#dws{display:flex;gap:6px;margin-top:8px}#dws[hidden]{display:none}#dws label{margin:0;font-weight:400;display:flex;align-items:center;gap:2px;color:#1d1d1b}
+.sv{width:100%;height:48px;border:0;border-radius:12px;background:#2F6F5E;color:#fff;font-weight:600;margin-top:16px}
+.hm{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;margin-top:10px;overflow-x:auto}.hm i{border-radius:3px;background:#E8E6DF}.hm i.s{background:#D3E5DE}.hm i.d{background:#2F6F5E}
+.cd{background:#fff;border:1px solid #d9d7d0;border-radius:14px;padding:14px;margin-bottom:12px}.dl{border:0;background:none;color:#8a3b12;font-size:13px}
+</style></head><body><div id="app"></div>
+<dialog id="dlg"><form id="f"><h2 style="margin:0">New task</h2>
+<label for="ttl">Title</label><input id="ttl" name="ttl" required>
+<label for="area">Area</label><select id="area" name="area"></select>
+<label for="rep">Repeat</label><select id="rep" name="rep"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+<div id="dws" hidden><label><input type="checkbox" name="dw" value="1">M</label><label><input type="checkbox" name="dw" value="2">T</label><label><input type="checkbox" name="dw" value="3">W</label><label><input type="checkbox" name="dw" value="4">T</label><label><input type="checkbox" name="dw" value="5">F</label><label><input type="checkbox" name="dw" value="6">S</label><label><input type="checkbox" name="dw" value="0">S</label></div>
+<label for="start">Starts on</label><input id="start" name="start" type="date" required>
+<label for="end" id="endl">Due date (optional)</label><input id="end" name="end" type="date">
+<label for="pri">Priority</label><select id="pri" name="pri"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High</option></select>
+<label style="display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px;color:#1d1d1b"><input type="checkbox" name="hm">Show heat map for this task</label>
+<button class="sv">Save task</button><button type="button" class="sv" style="background:#ECEBE5;color:#1d1d1b;margin-top:8px" data-a="close">Cancel</button></form></dialog>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// 1. Paste your Firebase web app config here
+const cfg={apiKey:"AIzaSyD6h3AH-a67wYtG9CPdJDHbsJ4Z8Ymx0u8",authDomain:"comeback-2026.firebaseapp.com",projectId:"comeback-2026",appId:"1:536324667135:web:d9ce64e018e6ee7851beca"};
+const $=document.getElementById('app'),dlg=document.getElementById('dlg'),f=document.getElementById('f');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const P=s=>new Date(s+'T00:00:00'),A=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return iso(d)},D=(a,b)=>Math.round((P(a)-P(b))/864e5),T=()=>iso(new Date());
+const S={uid:null,areas:[],tasks:[],date:T(),today:T(),view:'today',area:'all',seeded:false};
+const COL=['#2F6F5E','#3B5BA5','#B5651D','#8A3B6F','#5B7F2B','#A33B3B'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let db,auth;
+const ref=(c,id)=>doc(db,'users',S.uid,c,id),col=c=>collection(db,'users',S.uid,c);
+// a task shows on a day by its start date and repeat type
+function shows(t,d){if(t.repeat==='once'){const cd=Object.keys(t.done||{})[0];if(d>T())return t.start===d;return t.start<=d&&(!cd||cd>=d)}
+ if(d<t.start||(t.end&&d>t.end))return false;const dt=P(d),s=P(t.start);
+ if(t.repeat==='daily')return true;
+ if(t.repeat==='weekly')return(t.days&&t.days.length?t.days:[s.getDay()]).includes(dt.getDay());
+ return dt.getDate()===s.getDate()}
+const rl=t=>t.repeat==='once'?'One-time':t.repeat==='daily'?'Daily':t.repeat==='weekly'?'Weekly'+(t.days&&t.days.length?' · '+t.days.map(x=>DN[x]).join(' '):''):'Monthly';
+const tagOf=(t,d)=>{if(t.repeat==='once'&&t.end){const n=D(d,t.end);return n>0?[n+(n>1?' days ago':' day ago'),1]:n===0?['due today',0]:['due in '+(-n)+'d',0]}return[rl(t),0]};
+const isDone=(t,d)=>!!(t.done||{})[d];
+function vToday(){const d=S.date,t0=T(),dt=P(d),mon=A(d,-((dt.getDay()+6)%7));
+ const all=S.tasks.filter(t=>shows(t,d)&&(S.area==='all'||t.areaId===S.area)).sort((a,b)=>(b.priority||2)-(a.priority||2)||a.title.localeCompare(b.title));
+ const done=all.filter(t=>isDone(t,d)).length,ov=all.filter(t=>t.repeat==='once'&&t.end&&t.end<d&&!isDone(t,d));
+ const rest=all.filter(t=>!ov.includes(t)),grp=S.areas.map(a=>[a.name,rest.filter(t=>t.areaId===a.id)]);
+ grp.push(['Other',rest.filter(t=>!S.areas.some(a=>a.id===t.areaId))]);
+ const row=t=>{const on=isDone(t,d),[tx,w]=tagOf(t,d);return `<div class="r"><button class="ck${on?' on':''}" aria-label="${on?'Untick':'Tick'} ${esc(t.title)}" data-a="tick" data-v="${t.id}"></button><span class="g${on?' dn':''}">${esc(t.title)}</span><span class="tag${w?' w':''}">${esc(tx)}</span></div>`};
+ const sec=(n,l)=>l.length?`<div class="lb">${esc(n)}</div>`+l.map(row).join(''):'';
+ const strip=[...Array(7)].map((_,i)=>{const x=A(mon,i);return `<button class="dy${x===d?' a':''}" aria-label="${x}" data-a="day" data-v="${x}">${'MTWTFSS'[i]}<b>${+x.slice(8)}</b></button>`}).join('');
+ const jump=d!==t0?`<div class="bn"><span>${d<t0?'Past day: ticks are saved to this date.':'Future day: preview only.'}</span><button class="c" data-a="day" data-v="${t0}">Jump to today</button></div>`:'';
+ return `<header><div class="hd"><button class="ab" aria-label="Previous day" data-a="shift" data-v="-1">‹</button><div><h1>${d===t0?'Today':dt.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="m">${dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${done} of ${all.length} done</div></div><button class="ab" aria-label="Next day" data-a="shift" data-v="1">›</button></div></header><div class="wk">${strip}</div>
+<div class="ch"><button class="c${S.area==='all'?' a':''}" data-a="area" data-v="all">All</button>${S.areas.map(a=>`<button class="c${S.area===a.id?' a':''}" data-a="area" data-v="${a.id}">${esc(a.name)}</button>`).join('')}</div><main>${jump}${sec('Overdue',ov)}${grp.map(g=>sec(g[0],g[1])).join('')}${all.length?'':'<p class="m">Nothing scheduled.</p>'}</main><button class="fab" data-a="add" aria-label="Add task">+</button>`}
+function vAreas(){return `<header><h1>Areas</h1></header><main>`+S.areas.map(a=>{const ts=S.tasks.filter(t=>t.areaId===a.id);return `<div class="cd"><b style="color:${a.color}">${esc(a.name)}</b> <span class="tag">${ts.length}</span>${ts.map(t=>`<div class="r" style="margin:8px 0 0"><span class="g">${esc(t.title)}</span><span class="tag">${esc(rl(t))}</span><button class="dl" data-a="del" data-v="${t.id}" aria-label="Delete ${esc(t.title)}">Delete</button></div>`).join('')}</div>`}).join('')+`<button class="sv" data-a="newarea">+ New area</button></main>`}
+function vInsights(){const t0=T(),hs=S.tasks.filter(t=>t.heatmap);
+ const card=t=>{let st=0;for(let i=0;i<400;i++){const y=A(t0,-i);if(!shows(t,y))continue;if(isDone(t,y))st++;else if(i>0)break}
+  let c='';for(let i=97;i>=0;i--){const y=A(t0,-i);c+=`<i class="${isDone(t,y)?'d':shows(t,y)?'s':''}" title="${y}"></i>`}
+  return `<div class="cd"><b>${esc(t.title)}</b> <span class="tag">${st}-day streak</span><div class="hm">${c}</div></div>`};
+ return `<header><h1>Insights</h1></header><main>${hs.map(card).join('')||'<p class="m">Switch on "Show heat map" when adding a task to see it here.</p>'}</main>`}
+function render(){
+ if(cfg.apiKey.startsWith('YOUR')){$.innerHTML='<main style="padding:24px"><h1>Almost there</h1><p>Paste your Firebase config at the top of the script in index.html, then reload.</p></main>';return}
+ if(!S.uid){$.innerHTML='<main style="padding:24px;text-align:center"><h1>Tracker</h1><p class="m">Sign in to sync across devices.</p><button class="sv" data-a="login">Sign in with Google</button></main>';return}
+ $.innerHTML=({today:vToday,areas:vAreas,insights:vInsights})[S.view]()+'<nav>'+[['today','Today'],['areas','Areas'],['insights','Insights']].map(([k,l])=>`<button class="${S.view===k?'a':''}" data-a="view" data-v="${k}">${l}</button>`).join('')+'</nav>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='login'){signInWithPopup(auth,new GoogleAuthProvider());return}
+ if(a==='close'){dlg.close();return}
+ if(a==='add'){f.area.innerHTML=S.areas.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');f.ttl.value='';f.start.value=S.date;f.end.value='';f.rep.value='once';sync();dlg.showModal();return}
+ if(a==='view')S.view=v;else if(a==='day')S.date=v;else if(a==='shift')S.date=A(S.date,+v);else if(a==='area')S.area=v;
+ else if(a==='tick'){if(S.date>T())return;const t=S.tasks.find(x=>x.id===v);let done={...(t.done||{})};if(done[S.date])delete done[S.date];else{if(t.repeat==='once')done={};done[S.date]=true}t.done=done;updateDoc(ref('tasks',v),{done})}
+ else if(a==='newarea'){const n=prompt('Area name');if(n&&n.trim())addDoc(col('areas'),{name:n.trim(),color:COL[S.areas.length%COL.length],order:S.areas.length});return}
+ else if(a==='del'){if(confirm('Delete this task?'))deleteDoc(ref('tasks',v));return}
+ render()});
+const sync=()=>{document.getElementById('dws').hidden=f.rep.value!=='weekly';document.getElementById('endl').textContent=f.rep.value==='once'?'Due date (optional)':'Ends on (optional)'};
+f.rep.onchange=sync;
+f.onsubmit=e=>{e.preventDefault();const days=[...f.querySelectorAll('[name=dw]:checked')].map(x=>+x.value);
+ addDoc(col('tasks'),{title:f.ttl.value.trim(),areaId:f.area.value,repeat:f.rep.value,days:f.rep.value==='weekly'?days:[],start:f.start.value,end:f.end.value||null,priority:+f.pri.value,heatmap:f.hm.checked,done:{}});f.hm.checked=false;dlg.close()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.today!==T()){S.today=T();S.date=T();render()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(!cfg.apiKey.startsWith('YOUR')){
+ const app=initializeApp(cfg);auth=getAuth(app);
+ db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ onAuthStateChanged(auth,u=>{S.uid=u?u.uid:null;render();if(!u)return;
+  onSnapshot(col('areas'),s=>{S.areas=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.order-b.order);
+   if(!s.metadata.fromCache&&s.empty&&!S.seeded){S.seeded=true;['Job','CAT prep','Fitness','Chores'].forEach((n,i)=>addDoc(col('areas'),{name:n,color:COL[i],order:i}))}render()});
+  onSnapshot(col('tasks'),s=>{S.tasks=s.docs.map(x=>({id:x.id,...x.data()}));render()})})}
+else render();
+</script></body></html>
