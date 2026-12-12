@@ -1,5 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tracker</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2F6F5E"><link rel="icon" href="icon.svg">
-<style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tracker</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2F6F5E"><link rel="icon" href="icon.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1d1d1b;background:#F7F6F3}
 #app{max-width:480px;margin:0 auto;min-height:100vh}button,input,select{font:inherit}
 header{padding:16px 16px 4px}.hd{display:flex;align-items:center;justify-content:space-between}
@@ -23,8 +22,14 @@ input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid #d9d7d
 .sv{width:100%;height:48px;border:0;border-radius:12px;background:#2F6F5E;color:#fff;font-weight:600;margin-top:16px}
 .hm{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;margin-top:10px;overflow-x:auto}.hm i{border-radius:3px;background:#E8E6DF}.hm i.s{background:#D3E5DE}.hm i.d{background:#2F6F5E}
 .cd{background:#fff;border:1px solid #d9d7d0;border-radius:14px;padding:14px;margin-bottom:12px}.dl{border:0;background:none;color:#8a3b12;font-size:13px}
-</style></head><body><div id="app"></div>
-<dialog id="dlg"><form id="f"><h2 style="margin:0">New task</h2>
+.ck{display:grid;place-items:center}.ck.on::after{content:'✓';color:#fff;font-size:15px;line-height:1}
+.lk{border:0;background:none;text-align:left;padding:0;color:inherit;font-size:15px}.lk.dn{color:#6b6a66}
+.sub{margin-left:20px}.bar{height:5px;background:#E1DFD8;border-radius:3px;margin:8px 16px 0}.bar b{display:block;height:5px;background:#2F6F5E;border-radius:3px}
+.dg{background:#F6E3D8;color:#8a3b12;margin-top:8px}.cn{background:#ECEBE5;color:#1d1d1b;margin-top:8px}nav button{line-height:1.3;font-size:12px}
+button{cursor:pointer;transition:transform .12s}button:active{transform:scale(.96)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}@keyframes pop{50%{transform:scale(1.35)}}@keyframes gr{from{width:0}}
+.fx main>*{animation:up .3s ease both}.fx .bar b{animation:gr .6s ease}.ck.pop{animation:pop .3s}dialog[open]{animation:up .25s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><div id="app"></div><dialog id="dlg"><form id="f"><h2 style="margin:0" id="tt">New task</h2>
 <label for="ttl">Title</label><input id="ttl" name="ttl" required>
 <label for="area">Area</label><select id="area" name="area"></select>
 <label for="rep">Repeat</label><select id="rep" name="rep"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
@@ -33,64 +38,101 @@ input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid #d9d7d
 <label for="end" id="endl">Due date (optional)</label><input id="end" name="end" type="date">
 <label for="pri">Priority</label><select id="pri" name="pri"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High</option></select>
 <label style="display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px;color:#1d1d1b"><input type="checkbox" name="hm">Show heat map for this task</label>
-<button class="sv">Save task</button><button type="button" class="sv" style="background:#ECEBE5;color:#1d1d1b;margin-top:8px" data-a="close">Cancel</button></form></dialog>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+<button class="sv">Save task</button><button type="button" class="sv dg" id="tdel" data-a="deltask" hidden>Delete task</button><button type="button" class="sv cn" data-a="close">Cancel</button></form></dialog>
+<dialog id="bd"><form id="bf"><h2 style="margin:0" id="bt">New bill</h2>
+<label for="bn">Bill name</label><input id="bn" required>
+<label for="ba">Account / consumer number</label><input id="ba" inputmode="numeric" autocomplete="off">
+<label for="bdue">Next due date</label><input id="bdue" type="date" required>
+<label for="bnote">Notes</label><input id="bnote">
+<button class="sv">Save bill</button><button type="button" class="sv dg" id="bdel" data-a="delbill" hidden>Delete bill</button><button type="button" class="sv cn" data-a="close">Cancel</button></form></dialog>
+<dialog id="pd"><form id="pf"><h2 style="margin:0">✅ Marked paid</h2><p class="m" style="text-align:left" id="pn"></p>
+<label for="pdate">When is the next due date?</label><input id="pdate" type="date" required>
+<button class="sv">Save</button><button type="button" class="sv cn" data-a="close">Cancel (not paid)</button></form></dialog>
+<script type="module">import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-// 1. Paste your Firebase web app config here
 const cfg={apiKey:"AIzaSyD6h3AH-a67wYtG9CPdJDHbsJ4Z8Ymx0u8",authDomain:"comeback-2026.firebaseapp.com",projectId:"comeback-2026",appId:"1:536324667135:web:d9ce64e018e6ee7851beca"};
-const $=document.getElementById('app'),dlg=document.getElementById('dlg'),f=document.getElementById('f');
+const $=document.getElementById('app'),dlg=document.getElementById('dlg'),f=document.getElementById('f'),bd=document.getElementById('bd'),bf=document.getElementById('bf'),pd=document.getElementById('pd'),pf=document.getElementById('pf');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const P=s=>new Date(s+'T00:00:00'),A=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return iso(d)},D=(a,b)=>Math.round((P(a)-P(b))/864e5),T=()=>iso(new Date());
-const S={uid:null,areas:[],tasks:[],date:T(),today:T(),view:'today',area:'all',seeded:false};
+const S={uid:null,areas:[],tasks:[],bills:[],date:T(),today:T(),view:'today',area:'all',seeded:false,eid:null,bid:null,pay:null,fx:1,pop:null};
 const COL=['#2F6F5E','#3B5BA5','#B5651D','#8A3B6F','#5B7F2B','#A33B3B'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const EM=[['job','💼'],['work','💼'],['cat','📚'],['learn','📚'],['fit','💪'],['gym','💪'],['health','💪'],['chore','🏠'],['home','🏠'],['bill','💳']];
+const an=a=>{const n=a.name;if(/\p{Extended_Pictographic}/u.test(n))return n;const k=EM.find(([w])=>n.toLowerCase().includes(w));return k?k[1]+' '+n:n};
+const kids=id=>S.areas.filter(a=>a.parent===id),top=()=>S.areas.filter(a=>!a.parent);
+const inArea=(t,id)=>t.areaId===id||kids(id).some(k=>k.id===t.areaId);
 let db,auth;
-const ref=(c,id)=>doc(db,'users',S.uid,c,id),col=c=>collection(db,'users',S.uid,c);
-// a task shows on a day by its start date and repeat type
+const ref=(c,id)=>doc(db,'users',S.uid,c,id),col=c=>collection(db,'users',S.uid,c),$$=id=>document.getElementById(id);
 function shows(t,d){if(t.repeat==='once'){const cd=Object.keys(t.done||{})[0];if(d>T())return t.start===d;return t.start<=d&&(!cd||cd>=d)}
  if(d<t.start||(t.end&&d>t.end))return false;const dt=P(d),s=P(t.start);
  if(t.repeat==='daily')return true;
  if(t.repeat==='weekly')return(t.days&&t.days.length?t.days:[s.getDay()]).includes(dt.getDay());
  return dt.getDate()===s.getDate()}
 const rl=t=>t.repeat==='once'?'One-time':t.repeat==='daily'?'Daily':t.repeat==='weekly'?'Weekly'+(t.days&&t.days.length?' · '+t.days.map(x=>DN[x]).join(' '):''):'Monthly';
-const tagOf=(t,d)=>{if(t.repeat==='once'&&t.end){const n=D(d,t.end);return n>0?[n+(n>1?' days ago':' day ago'),1]:n===0?['due today',0]:['due in '+(-n)+'d',0]}return[rl(t),0]};
+const dueTag=(n)=>n>0?[n+(n>1?' days ago':' day ago'),1]:n===0?['due today',0]:['due in '+(-n)+'d',0];
+const tagOf=(t,d)=>t.repeat==='once'&&t.end?dueTag(D(d,t.end)):[rl(t),0];
 const isDone=(t,d)=>!!(t.done||{})[d];
+const tr=(inner)=>`<div class="r">${inner}</div>`;
 function vToday(){const d=S.date,t0=T(),dt=P(d),mon=A(d,-((dt.getDay()+6)%7));
- const all=S.tasks.filter(t=>shows(t,d)&&(S.area==='all'||t.areaId===S.area)).sort((a,b)=>(b.priority||2)-(a.priority||2)||a.title.localeCompare(b.title));
- const done=all.filter(t=>isDone(t,d)).length,ov=all.filter(t=>t.repeat==='once'&&t.end&&t.end<d&&!isDone(t,d));
- const rest=all.filter(t=>!ov.includes(t)),grp=S.areas.map(a=>[a.name,rest.filter(t=>t.areaId===a.id)]);
+ const all=S.tasks.filter(t=>shows(t,d)&&(S.area==='all'||inArea(t,S.area))).sort((a,b)=>(b.priority||2)-(a.priority||2)||a.title.localeCompare(b.title));
+ const bills=S.area==='all'?S.bills.filter(b=>d>t0?b.due===d:b.due<=d).sort((a,b)=>a.due.localeCompare(b.due)):[];
+ const done=all.filter(t=>isDone(t,d)).length,tot=all.length+bills.length,ov=all.filter(t=>t.repeat==='once'&&t.end&&t.end<d&&!isDone(t,d));
+ const rest=all.filter(t=>!ov.includes(t)),order=[];top().forEach(a=>{order.push(a);kids(a.id).forEach(k=>order.push(k))});
+ const grp=order.map(a=>[a.parent?an(S.areas.find(x=>x.id===a.parent))+' › '+a.name:an(a),rest.filter(t=>t.areaId===a.id)]);
  grp.push(['Other',rest.filter(t=>!S.areas.some(a=>a.id===t.areaId))]);
- const row=t=>{const on=isDone(t,d),[tx,w]=tagOf(t,d);return `<div class="r"><button class="ck${on?' on':''}" aria-label="${on?'Untick':'Tick'} ${esc(t.title)}" data-a="tick" data-v="${t.id}"></button><span class="g${on?' dn':''}">${esc(t.title)}</span><span class="tag${w?' w':''}">${esc(tx)}</span></div>`};
- const sec=(n,l)=>l.length?`<div class="lb">${esc(n)}</div>`+l.map(row).join(''):'';
+ const row=t=>{const on=isDone(t,d),[tx,w]=tagOf(t,d);return tr(`<button class="ck${on?' on':''}${S.pop===t.id?' pop':''}" aria-label="${on?'Untick':'Tick'} ${esc(t.title)}" data-a="tick" data-v="${t.id}"></button><button class="g lk${on?' dn':''}" data-a="edit" data-v="${t.id}">${esc(t.title)}</button><span class="tag${w?' w':''}">${esc(tx)}</span>`)};
+ const brow=b=>{const [tx,w]=dueTag(D(d,b.due));return tr(`<button class="ck" aria-label="Mark ${esc(b.name)} paid" data-a="pay" data-v="${b.id}"></button><button class="g lk" data-a="editbill" data-v="${b.id}">${esc(b.name)}</button><span class="tag${w?' w':''}">${tx}</span>`)};
+ const sec=(n,l,fn)=>l.length?`<div class="lb">${esc(n)}</div>`+l.map(fn||row).join(''):'';
  const strip=[...Array(7)].map((_,i)=>{const x=A(mon,i);return `<button class="dy${x===d?' a':''}" aria-label="${x}" data-a="day" data-v="${x}">${'MTWTFSS'[i]}<b>${+x.slice(8)}</b></button>`}).join('');
  const jump=d!==t0?`<div class="bn"><span>${d<t0?'Past day: ticks are saved to this date.':'Future day: preview only.'}</span><button class="c" data-a="day" data-v="${t0}">Jump to today</button></div>`:'';
- return `<header><div class="hd"><button class="ab" aria-label="Previous day" data-a="shift" data-v="-1">‹</button><div><h1>${d===t0?'Today':dt.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="m">${dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${done} of ${all.length} done</div></div><button class="ab" aria-label="Next day" data-a="shift" data-v="1">›</button></div></header><div class="wk">${strip}</div>
-<div class="ch"><button class="c${S.area==='all'?' a':''}" data-a="area" data-v="all">All</button>${S.areas.map(a=>`<button class="c${S.area===a.id?' a':''}" data-a="area" data-v="${a.id}">${esc(a.name)}</button>`).join('')}</div><main>${jump}${sec('Overdue',ov)}${grp.map(g=>sec(g[0],g[1])).join('')}${all.length?'':'<p class="m">Nothing scheduled.</p>'}</main><button class="fab" data-a="add" aria-label="Add task">+</button>`}
-function vAreas(){return `<header><h1>Areas</h1></header><main>`+S.areas.map(a=>{const ts=S.tasks.filter(t=>t.areaId===a.id);return `<div class="cd"><b style="color:${a.color}">${esc(a.name)}</b> <span class="tag">${ts.length}</span>${ts.map(t=>`<div class="r" style="margin:8px 0 0"><span class="g">${esc(t.title)}</span><span class="tag">${esc(rl(t))}</span><button class="dl" data-a="del" data-v="${t.id}" aria-label="Delete ${esc(t.title)}">Delete</button></div>`).join('')}</div>`}).join('')+`<button class="sv" data-a="newarea">+ New area</button></main>`}
+ const sub=dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+` · ${done} of ${all.length} done`+(tot&&done===all.length&&!bills.length?' 🎉':'');
+ return `<header><div class="hd"><button class="ab" aria-label="Previous day" data-a="shift" data-v="-1">‹</button><div><h1>${d===t0?'Today':dt.toLocaleDateString('en-IN',{weekday:'long'})}</h1><div class="m">${sub}</div></div><button class="ab" aria-label="Next day" data-a="shift" data-v="1">›</button></div></header><div class="bar"><b style="width:${all.length?Math.round(done/all.length*100):0}%"></b></div><div class="wk">${strip}</div>
+<div class="ch"><button class="c${S.area==='all'?' a':''}" data-a="area" data-v="all">All</button>${top().map(a=>`<button class="c${S.area===a.id?' a':''}" data-a="area" data-v="${a.id}">${esc(an(a))}</button>`).join('')}</div><main>${jump}${sec('Overdue',ov)}${sec('💳 Bills',bills,brow)}${grp.map(g=>sec(g[0],g[1])).join('')}${tot?'':'<p class="m">🌿 Nothing scheduled.</p>'}</main><button class="fab" data-a="add" aria-label="Add task">+</button>`}
+function vUp(){const t0=T();let h='';for(let i=1;i<=30;i++){const d=A(t0,i),ts=S.tasks.filter(t=>shows(t,d)),bs=S.bills.filter(b=>b.due===d);if(!ts.length&&!bs.length)continue;
+ h+=`<div class="lb">${P(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</div>`+bs.map(b=>tr(`<span>💳</span><button class="g lk" data-a="editbill" data-v="${b.id}">${esc(b.name)}</button><span class="tag">Bill</span>`)).join('')+ts.map(t=>tr(`<button class="g lk" data-a="edit" data-v="${t.id}">${esc(t.title)}</button><span class="tag">${esc(rl(t))}</span>`)).join('')}
+ return `<header><h1>🗓️ Upcoming</h1><div class="m">Next 30 days</div></header><main>${h||'<p class="m">Nothing coming up.</p>'}</main>`}
+function vAreas(){const blk=(a,sub)=>{const ts=S.tasks.filter(t=>t.areaId===a.id);return `<div class="cd${sub?' sub':''}"><div class="hd"><b style="color:${a.color}">${esc(an(a))}</b><span><button class="dl" data-a="ren" data-v="${a.id}" aria-label="Rename area">✏️</button><button class="dl" data-a="delarea" data-v="${a.id}" aria-label="Delete area">🗑️</button></span></div>`+ts.map(t=>tr(`<button class="g lk" data-a="edit" data-v="${t.id}">${esc(t.title)}</button><span class="tag">${esc(rl(t))}</span>`).replace('class="r"','class="r" style="margin:8px 0 0"')).join('')+(sub?'':`<button class="c" style="margin-top:8px" data-a="newsub" data-v="${a.id}">+ Sub-area</button>`)+'</div>'};
+ return `<header><h1>🗂️ Areas</h1></header><main>`+top().map(a=>blk(a)+kids(a.id).map(k=>blk(k,1)).join('')).join('')+`<button class="sv" data-a="newarea">+ New area</button></main>`}
+function vBills(){const t0=T();return `<header><h1>💳 Bills</h1></header><main>`+[...S.bills].sort((a,b)=>a.due.localeCompare(b.due)).map(b=>{const n=D(t0,b.due);return `<div class="cd"><div class="hd"><b>${esc(b.name)}</b><span class="tag${n>0?' w':''}">${n>0?n+'d overdue':n===0?'due today':'due '+P(b.due).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span></div><div class="m" style="text-align:left">${b.account?'A/c '+esc(b.account):''}${b.notes?'<br>'+esc(b.notes):''}</div><button class="c" style="margin-top:8px" data-a="editbill" data-v="${b.id}">✏️ Edit</button></div>`}).join('')+`<button class="sv" data-a="addbill">+ Add bill</button></main>`}
 function vInsights(){const t0=T(),hs=S.tasks.filter(t=>t.heatmap);
  const card=t=>{let st=0;for(let i=0;i<400;i++){const y=A(t0,-i);if(!shows(t,y))continue;if(isDone(t,y))st++;else if(i>0)break}
   let c='';for(let i=97;i>=0;i--){const y=A(t0,-i);c+=`<i class="${isDone(t,y)?'d':shows(t,y)?'s':''}" title="${y}"></i>`}
-  return `<div class="cd"><b>${esc(t.title)}</b> <span class="tag">${st}-day streak</span><div class="hm">${c}</div></div>`};
- return `<header><h1>Insights</h1></header><main>${hs.map(card).join('')||'<p class="m">Switch on "Show heat map" when adding a task to see it here.</p>'}</main>`}
+  return `<div class="cd"><b>${esc(t.title)}</b> <span class="tag">🔥 ${st}-day streak</span><div class="hm">${c}</div></div>`};
+ return `<header><h1>🔥 Insights</h1></header><main>${hs.map(card).join('')||'<p class="m">Switch on "Show heat map" when adding a task to see it here.</p>'}</main>`}
 function render(){
  if(cfg.apiKey.startsWith('YOUR')){$.innerHTML='<main style="padding:24px"><h1>Almost there</h1><p>Paste your Firebase config at the top of the script in index.html, then reload.</p></main>';return}
  if(!S.uid){$.innerHTML='<main style="padding:24px;text-align:center"><h1>Tracker</h1><p class="m">Sign in to sync across devices.</p><button class="sv" data-a="login">Sign in with Google</button></main>';return}
- $.innerHTML=({today:vToday,areas:vAreas,insights:vInsights})[S.view]()+'<nav>'+[['today','Today'],['areas','Areas'],['insights','Insights']].map(([k,l])=>`<button class="${S.view===k?'a':''}" data-a="view" data-v="${k}">${l}</button>`).join('')+'</nav>'}
+ $.innerHTML=({today:vToday,up:vUp,areas:vAreas,bills:vBills,insights:vInsights})[S.view]()+'<nav>'+[['today','📅','Today'],['up','🗓️','Upcoming'],['areas','🗂️','Areas'],['bills','💳','Bills'],['insights','🔥','Insights']].map(([k,e,l])=>`<button class="${S.view===k?'a':''}" data-a="view" data-v="${k}">${e}<br>${l}</button>`).join('')+'</nav>';
+ $.className=S.fx?'fx':'';S.fx=0;S.pop=null}
+function openTask(id){const t=id&&S.tasks.find(x=>x.id===id);S.eid=id||null;
+ f.area.innerHTML=top().map(a=>`<option value="${a.id}">${esc(an(a))}</option>`+kids(a.id).map(k=>`<option value="${k.id}">&nbsp;&nbsp;↳ ${esc(k.name)}</option>`).join('')).join('');
+ const v=t?t.areaId:S.area;if([...f.area.options].some(o=>o.value===v))f.area.value=v;
+ f.ttl.value=t?t.title:'';f.rep.value=t?t.repeat:'once';f.start.value=t?t.start:S.date;f.end.value=t&&t.end||'';f.pri.value=t?t.priority||2:2;f.hm.checked=!!(t&&t.heatmap);
+ f.querySelectorAll('[name=dw]').forEach(x=>x.checked=!!(t&&(t.days||[]).includes(+x.value)));
+ $$('tt').textContent=t?'Edit task':'New task';$$('tdel').hidden=!t;sync();dlg.showModal()}
+function openBill(id){const b=id&&S.bills.find(x=>x.id===id);S.bid=id||null;$$('bn').value=b?b.name:'';$$('ba').value=b&&b.account||'';$$('bdue').value=b?b.due:S.date;$$('bnote').value=b&&b.notes||'';$$('bt').textContent=b?'Edit bill':'New bill';$$('bdel').hidden=!b;bd.showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='login'){signInWithPopup(auth,new GoogleAuthProvider());return}
- if(a==='close'){dlg.close();return}
- if(a==='add'){f.area.innerHTML=S.areas.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');f.ttl.value='';f.start.value=S.date;f.end.value='';f.rep.value='once';sync();dlg.showModal();return}
- if(a==='view')S.view=v;else if(a==='day')S.date=v;else if(a==='shift')S.date=A(S.date,+v);else if(a==='area')S.area=v;
- else if(a==='tick'){if(S.date>T())return;const t=S.tasks.find(x=>x.id===v);let done={...(t.done||{})};if(done[S.date])delete done[S.date];else{if(t.repeat==='once')done={};done[S.date]=true}t.done=done;updateDoc(ref('tasks',v),{done})}
- else if(a==='newarea'){const n=prompt('Area name');if(n&&n.trim())addDoc(col('areas'),{name:n.trim(),color:COL[S.areas.length%COL.length],order:S.areas.length});return}
- else if(a==='del'){if(confirm('Delete this task?'))deleteDoc(ref('tasks',v));return}
+ if(a==='close'){b.closest('dialog').close();return}
+ if(a==='add'){openTask();return}if(a==='edit'){openTask(v);return}
+ if(a==='addbill'){openBill();return}if(a==='editbill'){openBill(v);return}
+ if(a==='pay'){if(S.date>T())return;const bl=S.bills.find(x=>x.id===v),x=P(bl.due);x.setMonth(x.getMonth()+1);S.pay=v;$$('pn').textContent=bl.name+' (was due '+bl.due+')';$$('pdate').value=iso(x);pd.showModal();return}
+ if(a==='deltask'){if(confirm('Delete this task?')){deleteDoc(ref('tasks',S.eid));dlg.close()}return}
+ if(a==='delbill'){if(confirm('Delete this bill?')){deleteDoc(ref('bills',S.bid));bd.close()}return}
+ if(a==='newarea'){const n=prompt('Area name');if(n&&n.trim())addDoc(col('areas'),{name:n.trim(),color:COL[S.areas.length%COL.length],order:S.areas.length});return}
+ if(a==='newsub'){const n=prompt('Sub-area name');const p=S.areas.find(x=>x.id===v);if(n&&n.trim())addDoc(col('areas'),{name:n.trim(),color:p.color,order:S.areas.length,parent:v});return}
+ if(a==='ren'){const x=S.areas.find(y=>y.id===v),n=prompt('Rename area',x.name);if(n&&n.trim())updateDoc(ref('areas',v),{name:n.trim()});return}
+ if(a==='delarea'){if(confirm('Delete this area and its sub-areas? Their tasks stay and show under Other.')){[v,...kids(v).map(k=>k.id)].forEach(id=>deleteDoc(ref('areas',id)));if(S.area===v)S.area='all'}return}
+ if(a==='view'){S.view=v;S.fx=1}else if(a==='day'){S.date=v;S.fx=1}else if(a==='shift'){S.date=A(S.date,+v);S.fx=1}else if(a==='area'){S.area=v;S.fx=1}
+ else if(a==='tick'){if(S.date>T())return;const t=S.tasks.find(x=>x.id===v);let done={...(t.done||{})};if(done[S.date])delete done[S.date];else{if(t.repeat==='once')done={};done[S.date]=true;S.pop=v}t.done=done;updateDoc(ref('tasks',v),{done})}
  render()});
-const sync=()=>{document.getElementById('dws').hidden=f.rep.value!=='weekly';document.getElementById('endl').textContent=f.rep.value==='once'?'Due date (optional)':'Ends on (optional)'};
+const sync=()=>{$$('dws').hidden=f.rep.value!=='weekly';$$('endl').textContent=f.rep.value==='once'?'Due date (optional)':'Ends on (optional)'};
 f.rep.onchange=sync;
-f.onsubmit=e=>{e.preventDefault();const days=[...f.querySelectorAll('[name=dw]:checked')].map(x=>+x.value);
- addDoc(col('tasks'),{title:f.ttl.value.trim(),areaId:f.area.value,repeat:f.rep.value,days:f.rep.value==='weekly'?days:[],start:f.start.value,end:f.end.value||null,priority:+f.pri.value,heatmap:f.hm.checked,done:{}});f.hm.checked=false;dlg.close()};
+f.onsubmit=e=>{e.preventDefault();const days=[...f.querySelectorAll('[name=dw]:checked')].map(x=>+x.value),d={title:f.ttl.value.trim(),areaId:f.area.value,repeat:f.rep.value,days:f.rep.value==='weekly'?days:[],start:f.start.value,end:f.end.value||null,priority:+f.pri.value,heatmap:f.hm.checked};
+ if(S.eid)updateDoc(ref('tasks',S.eid),d);else addDoc(col('tasks'),{...d,done:{}});dlg.close()};
+bf.onsubmit=e=>{e.preventDefault();const d={name:$$('bn').value.trim(),account:$$('ba').value.trim(),due:$$('bdue').value,notes:$$('bnote').value.trim()};if(S.bid)updateDoc(ref('bills',S.bid),d);else addDoc(col('bills'),d);bd.close()};
+pf.onsubmit=e=>{e.preventDefault();const bl=S.bills.find(x=>x.id===S.pay),n=$$('pdate').value;if(n<=bl.due){alert('Pick a date after the current due date ('+bl.due+').');return}updateDoc(ref('bills',S.pay),{due:n,lastPaid:S.date});S.fx=0;pd.close()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.today!==T()){S.today=T();S.date=T();render()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 if(!cfg.apiKey.startsWith('YOUR')){
@@ -99,6 +141,7 @@ if(!cfg.apiKey.startsWith('YOUR')){
  onAuthStateChanged(auth,u=>{S.uid=u?u.uid:null;render();if(!u)return;
   onSnapshot(col('areas'),s=>{S.areas=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.order-b.order);
    if(!s.metadata.fromCache&&s.empty&&!S.seeded){S.seeded=true;['Job','CAT prep','Fitness','Chores'].forEach((n,i)=>addDoc(col('areas'),{name:n,color:COL[i],order:i}))}render()});
-  onSnapshot(col('tasks'),s=>{S.tasks=s.docs.map(x=>({id:x.id,...x.data()}));render()})})}
+  onSnapshot(col('tasks'),s=>{S.tasks=s.docs.map(x=>({id:x.id,...x.data()}));render()});
+  onSnapshot(col('bills'),s=>{S.bills=s.docs.map(x=>({id:x.id,...x.data()}));render()})})}
 else render();
 </script></body></html>
