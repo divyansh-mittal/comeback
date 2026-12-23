@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tracker</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2F6F5E"><link rel="icon" href="icon.svg"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ComeBack</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2F6F5E"><link rel="icon" href="icon.svg"><style>
 :root{--bg:#F7F6F3;--sf:#fff;--ink:#1d1d1b;--mu:#6b6a66;--ln:#d9d7d0;--ch:#ECEBE5;--ac:#2F6F5E;--oa:#fff;--bar:#E1DFD8;--wb:#F6E3D8;--wt:#8a3b12;--hc:#E8E6DF;--hs:#CFE3DB;--oi:#fff;--ck:#8f8d84}
 [data-theme=dark]{--bg:#121413;--sf:#1c1f1d;--ink:#ECEBE6;--mu:#a3a29b;--ln:#343a37;--ch:#2a2e2c;--ac:#4FA58E;--oa:#0b1a15;--bar:#2d322f;--wb:#3b2a20;--wt:#f1b48f;--hc:#272b29;--hs:#2b4a40;--oi:#121413;--ck:#7d7b74;color-scheme:dark}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;transition:background .25s,color .25s}
@@ -134,7 +134,7 @@ function sres(){const q=S.q.trim().toLowerCase();if(!q)return '<p class="m">🔍
 function vSearch(){return `<header class="rel"><div class="hd"><button class="ab" data-a="sback" aria-label="Back">‹</button><input id="q" placeholder="Search…" value="${esc(S.q)}" autocomplete="off" aria-label="Search"></div></header><main id="sr">${sres()}</main>`}
 function render(){
  if(cfg.apiKey.startsWith('YOUR')){$.innerHTML='<main style="padding:24px"><h1>Almost there</h1><p>Paste your Firebase config at the top of the script in index.html, then reload.</p></main>';return}
- if(!S.uid){$.innerHTML='<main style="padding:24px;text-align:center"><h1>Tracker</h1><p class="m">Sign in to sync across devices.</p><button class="sv" data-a="login">Sign in with Google</button></main>';return}
+ if(!S.uid){$.innerHTML='<main style="padding:24px;text-align:center"><h1>ComeBack</h1><p class="m">Sign in to sync across devices.</p><button class="sv" data-a="login">Sign in with Google</button></main>';return}
  if(S.view==='search'&&$$('q')){$$('sr').innerHTML=sres();return}
  $.innerHTML=({today:vToday,up:vUp,areas:vAreas,bills:vBills,insights:vInsights,search:vSearch})[S.view]()+'<nav>'+[['today','📅','Today'],['up','🗓️','Upcoming'],['areas','🗂️','Areas'],['bills','💳','Bills'],['insights','🔥','Insights']].map(([k,e,l])=>`<button class="${S.view===k?'a':''}" data-a="view" data-v="${k}">${e}<br>${l}</button>`).join('')+'</nav>';
  $.className=S.fx?'fx':'';S.fx=0;S.pop=null;if(S.foc&&$$('q')){$$('q').focus();S.foc=0}}
